@@ -50,7 +50,7 @@ one extra space at the end.
 
 | Run details | Muse Inference | Ollama |
 |---|---|---|
-| Branch | `main` | `glimmer-ollama` |
+| Branch | [`muse-glimmer`](https://github.com/DrEntropy/testmg/tree/muse-glimmer) | [`glimmer-ollama`](https://github.com/DrEntropy/testmg/tree/glimmer-ollama) |
 | Commit | `9bf21ce` | `90a2355` |
 | OpenCode version | 2.5.1 | 2.6.4 |
 | GPU software | ExecuTorch with Metal | MLX with Metal |
@@ -92,7 +92,7 @@ committed source and test file exactly.
 Use a clone that contains both commits. You’ll need Git and uv.
 
 ```sh
-git switch experiment-notes
+git switch main
 uv run --script verify.py
 ```
 
