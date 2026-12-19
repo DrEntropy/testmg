@@ -1,0 +1,24 @@
+[project]
+name = "testmg"
+version = "0.1.0"
+description = "Flask demo of Turing machines, with an editable transition table and a binary add-one machine"
+readme = "README.md"
+authors = [
+    { name = "DrEntropy", email = "6955761+DrEntropy@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1.3",
+]
+
+[project.scripts]
+testmg = "testmg:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
