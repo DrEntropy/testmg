@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }
+.tape { display: flex; gap: 4px; margin: 1rem 0; }
+.cell { border: 1px solid #888; padding: .5rem .8rem; text-align: center; }
+.cell.head { background: #ffe08a; font-weight: bold; outline: 2px solid #000; }
+.error { background: #f8d7da; border: 1px solid #c00; padding: .5rem; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #ccc; padding: .3rem .5rem; }

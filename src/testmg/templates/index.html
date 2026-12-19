@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>testmg — Turing Machine demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Turing Machine demo</h1>
+  <p>Default machine: <strong>add one</strong> to a binary number.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('reset') }}">
+    <label>Input <input name="input" value="{{ machine.input_text }}" placeholder="1011"></label>
+    <button type="submit">Reset</button>
+  </form>
+
+  <p>
+    <form method="post" action="{{ url_for('step') }}" style="display:inline"><button type="submit" {% if machine.status != 'running' %}disabled{% endif %}>Step</button></form>
+    <form method="post" action="{{ url_for('run') }}" style="display:inline">
+      <label>Step limit <input name="step_limit" type="number" min="1" value="{{ step_limit }}"></label>
+      <button type="submit" {% if machine.status != 'running' %}disabled{% endif %}>Run</button>
+    </form>
+  </p>
+
+  <h2>Tape</h2>
+  <p>State: <strong>{{ machine.state }}</strong> &nbsp; Status: <strong>{{ machine.status }}</strong> &nbsp; Head: {{ machine.head }}</p>
+  <div class="tape">
+    {% for pos, symbol in machine.tape_window() %}
+      <span class="cell{% if pos == machine.head %} head{% endif %}">{{ symbol }}</span>
+    {% endfor %}
+  </div>
+  <p>Tape contents: <code>{{ machine.tape_string() }}</code></p>
+
+  <h2>Trace</h2>
+  {% if machine.trace %}
+  <table>
+    <thead><tr><th>#</th><th>State</th><th>Read</th><th>Write</th><th>Move</th><th>Next</th><th>Head</th></tr></thead>
+    <tbody>
+      {% for s in machine.trace %}
+      <tr><td>{{ s.number }}</td><td>{{ s.state }}</td><td>{{ s.read }}</td><td>{{ s.write }}</td><td>{{ s.move }}</td><td>{{ s.next_state }}</td><td>{{ s.head }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No steps yet.</p>{% endif %}
+
+  <h2>Transition table</h2>
+  <form method="post" action="{{ url_for('apply_table') }}">
+    <input type="hidden" name="input" value="{{ machine.input_text }}">
+    <table>
+      <thead><tr><th>State</th><th>Read</th><th>Write</th><th>Move (L/R/S)</th><th>Next state</th><th></th></tr></thead>
+      <tbody id="rows">
+        {% for state, read, write, move, nxt in rows %}
+        <tr>
+          <td><input name="state_{{ loop.index0 }}" value="{{ state }}" size="6"></td>
+          <td><input name="read_{{ loop.index0 }}" value="{{ read }}" size="3"></td>
+          <td><input name="write_{{ loop.index0 }}" value="{{ write }}" size="3"></td>
+          <td><input name="move_{{ loop.index0 }}" value="{{ move }}" size="3"></td>
+          <td><input name="next_{{ loop.index0 }}" value="{{ nxt }}" size="8"></td>
+          <td><button type="button" class="remove-row">Remove</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>
+      <button type="button" id="add-row">Add row</button>
+      <button type="submit">Apply table</button>
+    </p>
+  </form>
+  <form method="post" action="{{ url_for('restore_default') }}">
+    <input type="hidden" name="input" value="{{ machine.input_text }}">
+    <button type="submit">Restore add-one machine</button>
+  </form>
+
+  <script>
+    const tbody = document.getElementById('rows');
+    document.getElementById('add-row').addEventListener('click', () => {
+      const i = tbody.querySelectorAll('tr').length;
+      const tr = document.createElement('tr');
+      tr.innerHTML = ['state','read','write','move','next'].map(f =>
+        `<td><input name="${f}_${i}" size="6"></td>`).join('') +
+        '<td><button type="button" class="remove-row">Remove</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.addEventListener('click', e => {
+      if (e.target.classList.contains('remove-row')) e.target.closest('tr').remove();
+    });
+  </script>
+</body>
+</html>
