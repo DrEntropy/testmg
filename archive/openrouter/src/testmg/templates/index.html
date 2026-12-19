@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turing Machine — {{ machine.name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Turing Machine</h1>
+    <p>Machine: <strong>{{ machine.name }}</strong> &middot; start state
+      <code>{{ machine.start_state }}</code> &middot; blank <code>{{ machine.blank }}</code></p>
+  </header>
+
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+  {% endwith %}
+
+  <section>
+    <h2>Tape</h2>
+    {% if run is none %}
+      <p>Enter input below and choose Reset.</p>
+    {% else %}
+      <p>State: <code>{{ run.state }}</code> &middot; steps: {{ run.steps }}
+         {% if run.halted %} &middot; <strong>halted</strong> (output: <code>{{ run.output }}</code>){% endif %}</p>
+      <div class="tape" aria-label="tape">
+        {% for pos, symbol in run.tape_view() %}
+          <span class="cell{% if pos == run.head %} head{% endif %}" title="position {{ pos }}">
+            <span class="symbol">{{ symbol }}</span><span class="pos">{{ pos }}</span>
+          </span>
+        {% endfor %}
+      </div>
+      <p class="hint">Highlighted cell is under the head.</p>
+
+      <form method="post" action="{{ url_for('reset') }}" class="controls">
+        <label>Input
+          <input name="input" value="1011" pattern="[01]*" title="Binary digits only">
+        </label>
+        <button formaction="{{ url_for('reset') }}">Reset</button>
+        <button formaction="{{ url_for('step') }}">Step</button>
+        <label>Max steps <input name="max_steps" type="number" value="1000" min="1"></label>
+        <button formaction="{{ url_for('run_all') }}">Run</button>
+      </form>
+      <p class="hint">Reset/Step/Run all use the input shown; Step and Run continue the current run.</p>
+
+      {% if run.history %}
+      <h3>Trace</h3>
+      <table>
+        <thead><tr><th>Step</th><th>State</th><th>Head</th><th>Read</th><th>Write</th><th>Move</th><th>Next</th></tr></thead>
+        <tbody>
+          {% for h in run.history|reverse %}
+          <tr><td>{{ h.step }}</td><td>{{ h.state }}</td><td>{{ h.head }}</td><td>{{ h.read }}</td>
+              <td>{{ h.write or "—" }}</td><td>{{ h.move or "—" }}</td><td>{{ h.next_state }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Transition table</h2>
+    <p>Rows: on <code>read</code> in <code>state</code>, write <code>write</code>, move
+       <code>L</code>/<code>R</code>/<code>S</code>(stay), and go to <code>next_state</code>.
+       Use <code>accept</code> / <code>reject</code> as next states to halt; a missing row halts as rejected.
+       Editing the table resets the run.</p>
+
+    <form method="post" action="{{ url_for('preset') }}">
+      <label>Preset
+        <select name="preset">
+          {% for key in presets %}<option value="{{ key }}">{{ presets[key].name }}</option>{% endfor %}
+        </select>
+      </label>
+      <input name="input" value="1011" pattern="[01]*" aria-label="input for preset">
+      <button>Load preset</button>
+    </form>
+
+    <form method="post" action="{{ url_for('edit_machine') }}" id="machine-form">
+      <label>Name <input name="name" value="{{ machine.name }}"></label>
+      <label>Start state <input name="start_state" value="{{ machine.start_state }}"></label>
+      <input type="hidden" name="input" value="1011">
+      <table>
+        <thead><tr><th>State</th><th>Read</th><th>Write</th><th>Move</th><th>Next state</th></tr></thead>
+        <tbody id="rows">
+          {% for t in machine.transitions %}
+          <tr>
+            <td><input name="state" value="{{ t.state }}" required></td>
+            <td><input name="read" value="{{ t.read }}" maxlength="1" required></td>
+            <td><input name="write" value="{{ t.write }}" maxlength="1" required></td>
+            <td><select name="move">{% for m in ['L','R','S'] %}<option{% if t.move == m %} selected{% endif %}>{{ m }}</option>{% endfor %}</select></td>
+            <td><input name="next_state" value="{{ t.next_state }}" required></td>
+          </tr>
+          {% endfor %}
+          <tr class="blank-row">
+            <td><input name="state"></td><td><input name="read" maxlength="1"></td>
+            <td><input name="write" maxlength="1"></td>
+            <td><select name="move"><option>L</option><option>R</option><option>S</option></select></td>
+            <td><input name="next_state"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="hint">Leave the last row empty to keep the table as-is, or fill it to add a transition.
+         To delete a row, clear all of its fields.</p>
+      <button type="submit">Apply table</button>
+    </form>
+  </section>
+</body>
+</html>

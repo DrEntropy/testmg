@@ -1,0 +1,92 @@
+{
+  "openrouter": {
+    "commit": null,
+    "opencode": "2.5.1",
+    "agent": "build",
+    "model": {
+      "id": "meta/muse-glimmer-1.5",
+      "providerID": "openrouter",
+      "variant": "medium"
+    },
+    "prompt": "Create teh project described in the readme.",
+    "prompt_time": "2026-12-19T13:46:44.571-07:00",
+    "completed": "2026-12-19T13:49:49.591-07:00",
+    "elapsed_ms": 185020,
+    "assistant_turns": 21,
+    "tool_calls": 25,
+    "tools": {
+      "read": 5,
+      "glob": 1,
+      "shell": 8,
+      "write": 8,
+      "edit": 3
+    },
+    "reported_tokens": {
+      "input": 16607,
+      "output": 8259,
+      "reasoning": 1804,
+      "cache_read": 331528,
+      "cache_write": 0
+    },
+    "initial_readme": "This is a simple project that uses python and flask to demonstrate how turing machines work. It comes with \"add one\" in binary, but the state transition table can be edited"
+  },
+  "muse-inference": {
+    "commit": "9bf21ce2c21164c21ff72b78792571697fd2c835",
+    "opencode": "2.5.1",
+    "agent": "build",
+    "model": {
+      "id": "glimmer_1_5",
+      "providerID": "muse-inference",
+      "variant": "low"
+    },
+    "prompt": "this is a skeleton of a project, just a readme . please complete it. ",
+    "prompt_time": "2026-12-19T14:31:49.054-07:00",
+    "completed": "2026-12-19T14:35:05.822-07:00",
+    "elapsed_ms": 196768,
+    "assistant_turns": 19,
+    "tool_calls": 23,
+    "tools": {
+      "read": 4,
+      "glob": 1,
+      "shell": 6,
+      "write": 8,
+      "edit": 4
+    },
+    "reported_tokens": {
+      "input": 15059,
+      "output": 7350,
+      "reasoning": 896,
+      "cache_read": 262433,
+      "cache_write": 0
+    }
+  },
+  "ollama": {
+    "commit": "90a235504848e41d692c51344a3ea5f2f1beae9b",
+    "opencode": "2.6.4",
+    "agent": "build",
+    "model": {
+      "id": "muse-glimmer-1.5:latest",
+      "providerID": "ollama",
+      "variant": "low"
+    },
+    "prompt": "this is a skeleton of a project, just a readme . please complete it.",
+    "prompt_time": "2026-12-19T15:25:17.327-07:00",
+    "completed": "2026-12-19T15:27:28.339-07:00",
+    "elapsed_ms": 131012,
+    "assistant_turns": 14,
+    "tool_calls": 19,
+    "tools": {
+      "read": 6,
+      "write": 7,
+      "edit": 3,
+      "shell": 3
+    },
+    "reported_tokens": {
+      "input": 11681,
+      "output": 7434,
+      "reasoning": 0,
+      "cache_read": 179215,
+      "cache_write": 0
+    }
+  }
+}
