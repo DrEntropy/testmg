@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>testmg — Turing Machine</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:900px;padding:0 1rem}
+.tape{display:flex;gap:.25rem;flex-wrap:wrap;margin:.5rem 0}
+.cell{border:1px solid #999;min-width:2ch;text-align:center;padding:.4rem .2rem}
+.cell.head{border:2px solid #c00;font-weight:bold;background:#ffe}
+table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:.3rem .5rem}
+input{padding:.3rem} .err{color:#c00} .ok{color:#080}
+</style></head><body>
+<h1>Turing Machine demo</h1>
+<p>Default machine: add one to a binary number. State: <b>{{ sim.state }}</b> ·
+status: <b>{{ sim.status }}</b> · head: {{ sim.head }}</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if notice %}<p class="ok">{{ notice }}</p>{% endif %}
+
+<form method="post">
+  <input name="input" value="{{ sim.input_str }}" pattern="[01]+" title="Binary digits only" aria-label="Binary input">
+  <button name="action" value="reset">Reset</button>
+  <button name="action" value="step">Step</button>
+  <label>step limit <input name="max_steps" type="number" value="{{ max_steps }}" min="1"></label>
+  <button name="action" value="run">Run</button>
+</form>
+
+<h2>Tape</h2>
+<div class="tape">{% for c in cells %}<div class="cell{% if c.head %} head{% endif %}">{{ c.symbol }}</div>{% endfor %}</div>
+<p><small>Highlighted cell is under the head. <code>_</code> is blank.</small></p>
+
+<h2>Trace</h2>
+{% if sim.trace %}<table><tr><th>#</th><th>state</th><th>head</th><th>read</th><th>write</th><th>move</th><th>next</th><th>tape</th><th></th></tr>
+{% for e in sim.trace %}<tr><td>{{ e.step }}</td><td>{{ e.state }}</td><td>{{ e.head }}</td><td>{{ e.read }}</td><td>{{ e.write or '' }}</td><td>{{ e.move or '' }}</td><td>{{ e.next_state or '' }}</td><td>{{ e.tape }}</td><td>{{ e.result or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p><i>No steps yet.</i></p>{% endif %}
+
+<h2>Transition table</h2>
+<form method="post" id="table-form">
+  <input type="hidden" name="action" value="apply_table">
+  <input type="hidden" name="transitions_json" id="transitions_json">
+  <table id="transitions">
+    <tr><th>state</th><th>read</th><th>write</th><th>move (L/R/S)</th><th>next state</th><th></th></tr>
+    {% for t in sim.transitions %}
+    <tr><td><input name="state" value="{{ t.state }}"></td><td><input name="read" value="{{ t.read }}" maxlength="1"></td><td><input name="write" value="{{ t.write }}" maxlength="1"></td><td><input name="move" value="{{ t.move }}" maxlength="1"></td><td><input name="next_state" value="{{ t.next_state }}"></td><td><button type="button" onclick="this.closest('tr').remove()">✕</button></td></tr>
+    {% endfor %}
+  </table>
+  <p><button type="button" onclick="addRow()">+ Add row</button>
+     <button type="submit">Apply table</button></p>
+</form>
+<script>
+function addRow(){
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><input name="state"></td><td><input name="read" maxlength="1"></td><td><input name="write" maxlength="1"></td><td><input name="move" maxlength="1"></td><td><input name="next_state"></td><td><button type="button" onclick="this.closest(\'tr\').remove()">✕</button></td>';
+  document.getElementById('transitions').appendChild(tr);
+}
+document.getElementById('table-form').addEventListener('submit', e=>{
+  const rows=[...document.querySelectorAll('#transitions tr:not(:first-child)')].map(tr=>({
+    state: tr.querySelector('[name=state]').value,
+    read:  tr.querySelector('[name=read]').value,
+    write: tr.querySelector('[name=write]').value,
+    move:  tr.querySelector('[name=move]').value,
+    next_state: tr.querySelector('[name=next_state]').value }));
+  document.getElementById('transitions_json').value = JSON.stringify(rows);
+});
+</script>
+</body></html>

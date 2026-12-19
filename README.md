@@ -21,5 +21,3 @@ uv run testmg        # http://127.0.0.1:5000
   state) and **Apply table** to try your own machine. Invalid tables
   (duplicates, bad moves, multi-character symbols) are rejected with a
   message and the previous machine is kept. Editing resets the run.
-
- `.
